@@ -103,6 +103,11 @@ app.put('/api/budget', auth, async (req, res) => {
 // Catches any unexpected error so the server doesn't crash
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => app.listen(process.env.PORT || 5000, () => console.log('Server running on http://localhost:5000')))
+const PORT = process.env.PORT || 5000;
+app.get('/', (req, res) => res.send('FinTrack API is running'));
+app.listen(PORT, '0.0.0.0', () => console.log('Server listening on port ' + PORT));
+
+console.log('MONGO_URI is set:', Boolean(process.env.MONGO_URI));
+mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000 })
+  .then(() => console.log('Connected to MongoDB'))
   .catch((e) => console.error('Could not connect to MongoDB:', e.message));
